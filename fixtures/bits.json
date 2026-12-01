@@ -1,0 +1,194 @@
+[
+  {
+    "JobId": "ca02d334-e48f-4209-8539-c6fca1e363d1",
+    "DisplayName": "VsBitsDownloadJob - 1830121947",
+    "JobState": "Transferred",
+    "BytesTransferred": 6941536,
+    "BytesTotal": 6941536,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "ed88a7bc-350c-41e4-9fb0-0473876bae10",
+    "DisplayName": "VsBitsDownloadJob - -543600232",
+    "JobState": "Transferred",
+    "BytesTransferred": 26788,
+    "BytesTotal": 26788,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "46ce222e-d100-4045-b520-d97ddc291348",
+    "DisplayName": "VsBitsDownloadJob - 1096209164",
+    "JobState": "Transferred",
+    "BytesTransferred": 18731856,
+    "BytesTotal": 18731856,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "abe2572c-3771-48b6-ad61-187cb8056bc7",
+    "DisplayName": "VsBitsDownloadJob - -543600232",
+    "JobState": "Transferred",
+    "BytesTransferred": 26788,
+    "BytesTotal": 26788,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "6c1eac7b-dd06-4ca5-90cb-7d435af5b89b",
+    "DisplayName": "VsBitsDownloadJob - -867121549",
+    "JobState": "Transferred",
+    "BytesTransferred": 10267804,
+    "BytesTotal": 10267804,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "121ca327-e100-40ec-8ece-c0b6890d82a4",
+    "DisplayName": "VsBitsDownloadJob - -1354917020",
+    "JobState": "Transferred",
+    "BytesTransferred": 204800,
+    "BytesTotal": 204800,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "2fcc8b5f-a348-4f5c-852b-53f7b59317fd",
+    "DisplayName": "VsBitsDownloadJob - -606072473",
+    "JobState": "Transferred",
+    "BytesTransferred": 212992,
+    "BytesTotal": 212992,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "b3ce883e-a5a2-4d49-b9c4-5e2bc4bab7cd",
+    "DisplayName": "VsBitsDownloadJob - -176926321",
+    "JobState": "Transferred",
+    "BytesTransferred": 10358403,
+    "BytesTotal": 10358403,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "a8b0ccc5-777e-4e55-9009-865510793ba9",
+    "DisplayName": "VsBitsDownloadJob - 936141509",
+    "JobState": "Transferred",
+    "BytesTransferred": 3397395,
+    "BytesTotal": 3397395,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "d048472b-ca19-4e68-b040-a84c25037692",
+    "DisplayName": "VsBitsDownloadJob - -1876565707",
+    "JobState": "Transferred",
+    "BytesTransferred": 9531,
+    "BytesTotal": 9531,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "c6e59263-9c1c-4379-8993-37c279d27f4d",
+    "DisplayName": "VsBitsDownloadJob - -1118930673",
+    "JobState": "Transferred",
+    "BytesTransferred": 3685232,
+    "BytesTotal": 3685232,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "816ca411-330d-45fa-a1ee-8dbe7d395ff3",
+    "DisplayName": "VsBitsDownloadJob - -1817899463",
+    "JobState": "Transferred",
+    "BytesTransferred": 473864,
+    "BytesTotal": 473864,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "74a23088-5b41-46ed-828c-bc6a45eaf133",
+    "DisplayName": "VsBitsDownloadJob - -1411027887",
+    "JobState": "Transferred",
+    "BytesTransferred": 435234,
+    "BytesTotal": 435234,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "f62c96e2-215d-42d9-a882-b4ae2d17a764",
+    "DisplayName": "VsBitsDownloadJob - -371922601",
+    "JobState": "Transferred",
+    "BytesTransferred": 4345102,
+    "BytesTotal": 4345102,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "fdde8856-6b76-469e-8f03-beabb99fc805",
+    "DisplayName": "VsBitsDownloadJob - -607145083",
+    "JobState": "Transferred",
+    "BytesTransferred": 1110690,
+    "BytesTotal": 1110690,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "5105fcaa-fd54-46a8-b2b8-083b0155e3c2",
+    "DisplayName": "VsBitsDownloadJob - 284499929",
+    "JobState": "Transferred",
+    "BytesTransferred": 56011,
+    "BytesTotal": 56011,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "c8420482-7e91-4321-997b-c82ddd8cd61c",
+    "DisplayName": "VsBitsDownloadJob - 694350977",
+    "JobState": "Transferred",
+    "BytesTransferred": 77185024,
+    "BytesTotal": 77185024,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "213c533e-fce4-4087-a4b8-83ff4101a343",
+    "DisplayName": "VsBitsDownloadJob - -196413169",
+    "JobState": "Transferred",
+    "BytesTransferred": 458752,
+    "BytesTotal": 458752,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "eacc08bc-4882-44d9-8628-a9b30d473785",
+    "DisplayName": "VsBitsDownloadJob - 1683446679",
+    "JobState": "Transferred",
+    "BytesTransferred": 1064960,
+    "BytesTotal": 1064960,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "d9fb3a1c-dc61-448a-8cb7-c298c24b58e1",
+    "DisplayName": "VsBitsDownloadJob - -1495954534",
+    "JobState": "Transferred",
+    "BytesTransferred": 701483,
+    "BytesTotal": 701483,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "e38b1f49-ab25-4897-9381-9e3bc71ad9e4",
+    "DisplayName": "VsBitsDownloadJob - 1514985848",
+    "JobState": "Transferred",
+    "BytesTransferred": 124862,
+    "BytesTotal": 124862,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "7643f53e-5eda-46ec-b3e5-0a67196b0fe0",
+    "DisplayName": "VsBitsDownloadJob - -663040108",
+    "JobState": "Transferred",
+    "BytesTransferred": 2350768,
+    "BytesTotal": 2350768,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "354a138d-1a59-4fb6-80b0-b203e5c8d9d5",
+    "DisplayName": "VsBitsDownloadJob - -284002626",
+    "JobState": "Transferred",
+    "BytesTransferred": 24135434,
+    "BytesTotal": 24135434,
+    "OwnerAccount": "PC\\user"
+  },
+  {
+    "JobId": "661031fc-1828-4923-a247-a88f36f7cda3",
+    "DisplayName": "VsBitsDownloadJob - -352521222",
+    "JobState": "Transferred",
+    "BytesTransferred": 2699264,
+    "BytesTotal": 2699264,
+    "OwnerAccount": "PC\\user"
+  }
+]

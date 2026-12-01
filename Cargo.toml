@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["core", "collector", "ui/src-tauri"]
+exclude = ["spikes"]
+
+# From the Tauri template (https://tauri.app/concept/size/#cargo-configuration); profiles only work at the workspace root.
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

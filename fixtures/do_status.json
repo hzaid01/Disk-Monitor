@@ -1,0 +1,132 @@
+[
+  {
+    "FileId": "b1ec752fa5e29accb7a88870e9680622905d2224",
+    "FileSize": 38685692,
+    "TotalBytesDownloaded": 3034108,
+    "BytesFromHttp": 3034108,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/f42462c9-c943-418b-8989-4aeda08c7c8e"
+  },
+  {
+    "FileId": "9624e65a7173568e96c829a6577e8b5b771adef4",
+    "FileSize": 49980734,
+    "TotalBytesDownloaded": 2794814,
+    "BytesFromHttp": 2794814,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/e756458e-3bde-46f7-9297-b7ac31535cad"
+  },
+  {
+    "FileId": "c40f7d78053f908e61ce845690603b45d0b489b8",
+    "FileSize": 45337886,
+    "TotalBytesDownloaded": 2346270,
+    "BytesFromHttp": 2346270,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/65b4f6ba-f69f-43dd-86cc-ef8999befd11"
+  },
+  {
+    "FileId": "ed1098ec42ade595190d4af1134f9ea60cd242ca",
+    "FileSize": 4755390029,
+    "TotalBytesDownloaded": 739246080,
+    "BytesFromHttp": 739246080,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/1b9e8131-8078-4e85-9ddd-0610a6441e33"
+  },
+  {
+    "FileId": "2b424eb1824e94f41913bebef607e5123f0bcd45",
+    "FileSize": 172589889,
+    "TotalBytesDownloaded": 2720577,
+    "BytesFromHttp": 2720577,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/f4f0848d-25b2-49e9-8b1f-f3fbd51189bb"
+  },
+  {
+    "FileId": "3502d307db2d78bde89fa55d0535f47957fc3303",
+    "FileSize": 31009272,
+    "TotalBytesDownloaded": 31009272,
+    "BytesFromHttp": 31009272,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "Microsoft Component Updater DO Job",
+    "SourceURL": "https://msedgeextensions.sf.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/7622136c-9d4b-48ed-98a8-e85ac96d0b0d"
+  },
+  {
+    "FileId": "08052afb2d29b6eaf282418e71c8334ef9b54912",
+    "FileSize": 124687580,
+    "TotalBytesDownloaded": 3052764,
+    "BytesFromHttp": 3052764,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/05e0c31c-5b05-4e34-9bc0-7159ae72064f"
+  },
+  {
+    "FileId": "f1005f2f2b0a98cbee3725ac19c9e0fa4fccff0a",
+    "FileSize": 25627106,
+    "TotalBytesDownloaded": 2558434,
+    "BytesFromHttp": 2558434,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/fb24fd8b-6941-43da-b6fe-772febb51c2a"
+  },
+  {
+    "FileId": "9de04c83941c7b8dd81dd7728911f7cfc8355f2c",
+    "FileSize": 37902131,
+    "TotalBytesDownloaded": 2250547,
+    "BytesFromHttp": 2250547,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/e57dbe50-54e8-45af-9229-77c26abdb9e5"
+  },
+  {
+    "FileId": "c91f60949d33f61020108f25f0a021ddfe4831b4",
+    "FileSize": 26621624,
+    "TotalBytesDownloaded": 2504376,
+    "BytesFromHttp": 2504376,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/698e7af9-d8c5-40ec-9070-242ae015e9f8"
+  },
+  {
+    "FileId": "b11f84c609e953a85a1e9c6ff7f6ff462eecc447",
+    "FileSize": 97859191,
+    "TotalBytesDownloaded": 2438775,
+    "BytesFromHttp": 2438775,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/7ebacefe-4e3c-4bd7-90c4-46792dfa36d7"
+  },
+  {
+    "FileId": "0441398f873262dc34ef9fc7136904fab5823aa9",
+    "FileSize": 30062765,
+    "TotalBytesDownloaded": 2799789,
+    "BytesFromHttp": 2799789,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/f4ee7398-0595-4a8a-b689-0b6c6d870afe"
+  },
+  {
+    "FileId": "bd5d9d427dbc273fea2ecb0775713ff6a343c10a",
+    "FileSize": 821464014,
+    "TotalBytesDownloaded": 4623310,
+    "BytesFromHttp": 4623310,
+    "Status": "Caching",
+    "Priority": "Background",
+    "PredefinedCallerApplication": "WU Client Download",
+    "SourceURL": "http://1d.tlu.dl.delivery.mp.microsoft.com/filestreamingservice/files/c4a60bc8-2d13-4f2b-af82-7a07584bebe7"
+  }
+]
