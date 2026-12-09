@@ -1,4 +1,5 @@
 //! User actions (PLAN Phase 8). Each one runs only after the UI's confirm dialog. Never stops services or edits the registry.
+use std::os::windows::process::CommandExt;
 use std::process::Command;
 use windows::Win32::Foundation::VARIANT_BOOL;
 use windows::Win32::Networking::BackgroundIntelligentTransferService::{BackgroundCopyManager, IBackgroundCopyManager};
@@ -65,7 +66,12 @@ pub fn open_update_settings() -> Result<()> {
 
 /// Runs one documented DeliveryOptimization cmdlet. Rare user actions only, never on a poll.
 fn ps(script: &str) -> Result<String> {
-    let out = Command::new("powershell.exe").args(["-NoProfile", "-NonInteractive", "-Command", script]).output().map_err(|e| e.to_string())?;
+    // CREATE_NO_WINDOW: from the GUI app, powershell.exe would otherwise flash a console window.
+    let out = Command::new("powershell.exe")
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .creation_flags(0x0800_0000)
+        .output()
+        .map_err(|e| e.to_string())?;
     if out.status.success() && out.stderr.is_empty() {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
     } else {
