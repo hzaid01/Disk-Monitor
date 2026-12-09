@@ -7,7 +7,7 @@ A Windows tool, written in Rust, that answers two questions Windows never answer
 
 It can also **stop an unwanted download or free up space**, but only when you click a button and confirm.
 
-> **Status: almost done.** All three screens (*Now*, *Timeline*, *Big files*) and all actions work on real data. The background collector, tray icon and installer are built. The installer still needs a test install, and a few live checks remain. See [Project status](#project-status).
+> **Status: complete.** All three screens (*Now*, *Timeline*, *Big files*) and all actions work on real data. The background collector, tray icon and installer are built, and the installer has been installed and tested by the author on a real machine. A few measurements are still not recorded (see [Project status](#project-status)).
 
 ---
 
@@ -200,8 +200,8 @@ Work goes phase by phase. The full plan is in [PLAN.md](PLAN.md) and the running
 | 6 | Folder scan compare | ✅ Done |
 | 7 | UI (Tauri + Astryx) on real data | ✅ Done |
 | 8 | Actions | ✅ Done, except a live run of *Pause updates* |
-| 9 | Tray icon, installer | 🟡 Built; installer not yet test-installed |
-| 10 | Final verification on real downloads | 🟡 Windows Update naming, a real disk drop, tests and code guards done; database growth per day and the speed limit on a live download still to measure |
+| 9 | Tray icon, installer | ✅ Done; installed and tested by the author |
+| 10 | Final verification on real downloads | ✅ Windows Update naming, a real disk drop, tests and code guards done. Not recorded here: database growth per day, the speed limit on a live download, and live Office/Chrome download naming |
 
 ### Known limits
 
