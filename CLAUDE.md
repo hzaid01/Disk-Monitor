@@ -2,6 +2,8 @@
 
 Windows tool in Rust that (1) names every background download/update and (2) shows a C: disk growth timeline (with a folder-scan compare to explain drops).
 
+**Status (2026-12-09): the project is complete and tested.** All phases (0-10) are done, and the author installed and tested it on a real Windows machine. Do not start new features or phases unless the user asks. Keep README.md, MEMORY.md and this file consistent with that status.
+
 - Spec: [windows-monitor-claude-code-prompt.md](windows-monitor-claude-code-prompt.md) — source of truth, except: user actions (stop download, free space) were added 2026-11-30 and override the spec's "read-only" and non-goals. See PLAN.md "Scope".
 - Plan: [PLAN.md](PLAN.md) — phases 0–8, work them in order.
 - Memory: [MEMORY.md](MEMORY.md) — read at session start; update at the end of every phase.

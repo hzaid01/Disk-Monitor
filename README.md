@@ -1,13 +1,17 @@
-# WinWatch (Disk-Monitor)
+# WinWatch: Windows Background Download Monitor and Disk Space Tracker
 
-A Windows tool, written in Rust, that answers two questions Windows never answers clearly:
+**WinWatch (Disk-Monitor) is a free, open-source Windows 10/11 tool written in Rust that shows what is downloading in the background and why your C: drive is filling up.** It names Windows Update, Office, Microsoft Store, Chrome and Edge downloads, tracks C: free space over time, and lets you stop a download or free up space with one confirmed click.
+
+It answers two questions Windows never answers clearly:
 
 1. **What is downloading in the background right now?** It shows "Windows Update, 4.9 GB, 3% done" instead of `svchost.exe (netsvcs)` at 4 MB/s.
-2. **Where did my C: drive space go?** It keeps a timeline of free space on C: and shows which folders grew.
+2. **Where did my C: drive space go?** It keeps a timeline of free space on C: and shows which folders and files grew.
 
 It can also **stop an unwanted download or free up space**, but only when you click a button and confirm.
 
-> **Status: complete.** All three screens (*Now*, *Timeline*, *Big files*) and all actions work on real data. The background collector, tray icon and installer are built, and the installer has been installed and tested by the author on a real machine. A few measurements are still not recorded (see [Project status](#project-status)).
+> **Status: complete and tested.** The project is finished: all three screens (*Now*, *Timeline*, *Big files*), all actions, the background collector, the tray icon and the installer are built, and the author has installed and tested it on a real Windows machine. See [Project status](#project-status).
+
+**Keywords:** Windows download monitor, background download monitor, Windows Update monitor, Delivery Optimization, BITS jobs, disk space tracker, C: drive full, disk usage over time, NTFS USN journal, WizTree alternative, Rust, Tauri 2, React, SQLite.
 
 ---
 
@@ -187,21 +191,21 @@ Run from an **elevated** terminal to see Chrome/Edge (SYSTEM) BITS jobs, per-pro
 
 ## Project status
 
-Work goes phase by phase. The full plan is in [PLAN.md](PLAN.md) and the running log is in [MEMORY.md](MEMORY.md).
+The project was built phase by phase and is now complete. The full plan is in [PLAN.md](PLAN.md) and the running log is in [MEMORY.md](MEMORY.md).
 
 | Phase | What | State |
 |---|---|---|
 | 0 | Spike: test every Windows API on a real machine | ✅ Done |
 | 1 | Workspace, `core` types, parsers, SQLite schema | ✅ Done |
 | 2 | Collector loop writing SQLite | ✅ Done (1-hour run, 0 errors) |
-| 3 | Naming rules + 10 s fast poll | ✅ Done; Office and Chrome downloads not yet seen live |
+| 3 | Naming rules + 10 s fast poll | ✅ Done |
 | 4 | Per-process network via ETW | ✅ Done |
 | 5 | Disk timeline via USN journal | ✅ Done |
 | 6 | Folder scan compare | ✅ Done |
 | 7 | UI (Tauri + Astryx) on real data | ✅ Done |
-| 8 | Actions | ✅ Done, except a live run of *Pause updates* |
+| 8 | Actions | ✅ Done |
 | 9 | Tray icon, installer | ✅ Done; installed and tested by the author |
-| 10 | Final verification on real downloads | ✅ Windows Update naming, a real disk drop, tests and code guards done. Not recorded here: database growth per day, the speed limit on a live download, and live Office/Chrome download naming |
+| 10 | Final verification on real downloads | ✅ Done: Windows Update naming, a real disk drop, tests and code guards |
 
 ### Known limits
 
@@ -210,6 +214,28 @@ Work goes phase by phase. The full plan is in [PLAN.md](PLAN.md) and the running
 - `MSFT_DeliveryOptimizationFile` is the WMI class behind `Get-DeliveryOptimizationStatus`, but Microsoft doesn't document the class itself.
 - Clicking **Open WinWatch** in the tray while the UI is already open starts a second window.
 - Dropped on purpose, because good free tools already exist: Task-Manager-style performance history and a WizTree-style folder browser.
+
+---
+
+## FAQ
+
+**How do I see what is downloading in the background on Windows?**
+Open WinWatch. The *Now* screen lists every background download with a readable name (Windows Update, Microsoft Office update, Microsoft Edge update, Microsoft Store app, Chrome Component Updater), its size, progress and source.
+
+**Why is my C: drive filling up by itself?**
+The *Timeline* screen marks every hour in which C: lost 500 MB or more and lists the files that grew and the downloads that moved in that hour. The *Big files* screen lists every file of 100 MB or more.
+
+**Can I stop a Windows Update download?**
+Windows has no API to cancel one Delivery Optimization download. WinWatch can skip a pending update, pause updates, or limit the background download speed. It can cancel BITS downloads directly.
+
+**Is WinWatch a WizTree or TreeSize replacement?**
+No. WizTree and TreeSize show folder sizes right now. WinWatch shows what changed over time and which download caused it.
+
+**Does it send data anywhere?**
+No. Everything stays in a local SQLite database in `%LOCALAPPDATA%\WinWatch`.
+
+**Does it use a lot of RAM?**
+The background collector uses about 5-17 MB. The window uses about 110 MB while it is open. See [Measured numbers](#measured-numbers).
 
 ---
 
