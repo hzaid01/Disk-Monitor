@@ -7,7 +7,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 mod tray;
-mod window;
 
 use winwatch_core::{BIG_FILE_BYTES, DiskSample, Download, FileSize, SCAN_MIN_BYTES, insert_sample, insert_scan, last_scan_ts, open_rw, prune};
 
@@ -93,8 +92,8 @@ fn main() {
         return log("another collector is already running, exiting");
     }
     if !once {
-        // `--background` = started by the sign-in task: tray only. Started by the user: open the window too.
-        tray::start(std::path::PathBuf::from(&db), !args.iter().any(|a| a == "--background"));
+        // `--background` = started by the sign-in task: tray only. Started by the user: open the UI too.
+        tray::start(!args.iter().any(|a| a == "--background"));
     }
     let scanning = Arc::new(AtomicBool::new(false));
 

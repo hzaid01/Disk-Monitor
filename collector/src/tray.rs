@@ -1,11 +1,11 @@
 //! Tray icon of the always-on collector (PLAN Phase 9): "Open WinWatch" (also a click on the icon) and "Quit WinWatch".
-//! The window (window.rs) runs on this same thread.
+//! "Open" starts the Tauri UI (WinWatch.exe, installed next to this exe; ui.exe in a dev build).
 use tray_icon::menu::{Menu, MenuEvent, MenuItem};
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, GetMessageW, MSG, TranslateMessage};
 
-/// `open_now`: show the window right away (the user started WinWatch, not the sign-in task).
-pub fn start(db: std::path::PathBuf, open_now: bool) {
+/// `open_now`: open the UI right away (the user started WinWatch, not the sign-in task).
+pub fn start(open_now: bool) {
     std::thread::spawn(move || {
         let (open, quit) = (MenuItem::new("Open WinWatch", true, None), MenuItem::new("Quit WinWatch", true, None));
         let menu = Menu::new();
@@ -22,17 +22,14 @@ pub fn start(db: std::path::PathBuf, open_now: bool) {
             Err(e) => return crate::log(format_args!("tray icon off: {e}")),
         };
         let (open, quit) = (open.id().clone(), quit.id().clone());
-        // Both handlers run on this thread, inside the message loop below, so they may create the window.
-        let d = db.clone();
         TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
             if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
-                crate::window::show(d.clone());
+                open_ui();
             }
         }));
-        let d = db.clone();
         MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
             if e.id == open {
-                crate::window::show(d.clone());
+                open_ui();
             } else if e.id == quit {
                 winwatch_collector::NetTrace::stop_any(); // exit skips Drop, and a kernel trace session outlives the process
                 crate::log("quit from the tray");
@@ -40,9 +37,9 @@ pub fn start(db: std::path::PathBuf, open_now: bool) {
             }
         })));
         if open_now {
-            crate::window::show(db);
+            open_ui();
         }
-        // The tray and the window only work while this thread pumps window messages.
+        // The tray only works while this thread pumps window messages.
         let mut m = MSG::default();
         while unsafe { GetMessageW(&mut m, None, 0, 0) }.as_bool() {
             unsafe {
@@ -51,6 +48,18 @@ pub fn start(db: std::path::PathBuf, open_now: bool) {
             }
         }
     });
+}
+
+// shortcut: a second "Open" while the UI is up starts a second window; add tauri-plugin-single-instance if that bothers users.
+fn open_ui() {
+    let dir = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf()));
+    let r = dir
+        .and_then(|d| ["WinWatch.exe", "ui.exe"].iter().map(|n| d.join(n)).find(|p| p.exists()))
+        .ok_or_else(|| "WinWatch.exe not found next to the collector".to_string())
+        .and_then(|p| std::process::Command::new(p).spawn().map(drop).map_err(|e| e.to_string()));
+    if let Err(e) = r {
+        crate::log(format_args!("open WinWatch failed: {e}"));
+    }
 }
 
 /// A 32×32 blue disc, drawn here so no image file or decoder is needed.

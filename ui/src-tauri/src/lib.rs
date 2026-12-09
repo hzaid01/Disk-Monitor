@@ -130,7 +130,6 @@ async fn delete_path(path: String) -> Res<()> {
 
 #[tauri::command]
 fn relaunch_as_admin(app: tauri::AppHandle) -> Res<()> {
-    eprintln!("TEMP-DEBUG relaunch_as_admin called");
     wc::relaunch_as_admin()?;
     app.exit(0);
     Ok(())

@@ -2,7 +2,7 @@
 ; The collector starts at every sign-in with admin rights (needed for USN, ETW and other users' BITS jobs).
 ; It lives in Program Files, which only admins can change, so the elevated task can't be hijacked by a user-level program.
 !macro NSIS_HOOK_POSTINSTALL
-  nsExec::ExecToLog 'schtasks /Create /F /TN "WinWatch Collector" /SC ONLOGON /RL HIGHEST /TR "\"$INSTDIR\winwatch-collector.exe\""'
+  nsExec::ExecToLog 'schtasks /Create /F /TN "WinWatch Collector" /SC ONLOGON /RL HIGHEST /TR "\"$INSTDIR\winwatch-collector.exe\" --background"'
   nsExec::ExecToLog 'schtasks /Run /TN "WinWatch Collector"'
 !macroend
 

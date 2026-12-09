@@ -7,7 +7,7 @@ A Windows tool, written in Rust, that answers two questions Windows never answer
 
 It can also **stop an unwanted download or free up space**, but only when you click a button and confirm.
 
-> **Status: work in progress.** The *Now* screen (live downloads and actions) works on real data. The *Timeline* and *Big files* screens still show demo data. See [Project status](#project-status).
+> **Status: almost done.** All three screens (*Now*, *Timeline*, *Big files*) and all actions work on real data. The background collector, tray icon and installer are built. The installer still needs a test install, and a few live checks remain. See [Project status](#project-status).
 
 ---
 
@@ -49,11 +49,12 @@ Raw jobs only have IDs like `FileId 50caf2fe…`. These rules turn them into hum
 
 DO jobs in the "Caching" state are leftover partial files, not running downloads. The Now screen hides them unless their byte count changes.
 
-### 2. Disk growth timeline (planned)
+### 2. Disk growth timeline (Timeline and Big files screens)
 
-- C: free space recorded every 10 minutes into a local SQLite database.
-- The NTFS USN change journal (admin) shows which folders changed between two points in time.
-- **Folder scan compare** works without admin. Two scans of C: are compared to show which folders grew ("`Downloads` +4 GB"). Only folders of 10 MB or more are stored.
+- The collector records C: free space into a local SQLite database: every 10 minutes, and every 10 s while a download is running.
+- **Which files grew** comes from the NTFS USN change journal (admin). The Timeline marks every hour in which C: lost 500 MB or more, and lists the files that grew in it and the downloads that moved. Example from a real test: a 1,576 MB drop with the top cause `+1024 MB ...\Temp\winwatch-drop-test.bin`.
+- **Folder scan compare** works without admin. Once a day the collector scans C: at background priority, and the last two scans are compared to show which folders grew ("`Downloads` +4 GB"). Only folders of 10 MB or more are stored.
+- **Big files** lists every file of 100 MB or more from the newest scan, with its size over the last 7 scans. System files show as *Protected* and have no Delete button.
 
 ### 3. Actions (user-confirmed only)
 
@@ -61,14 +62,14 @@ Every action needs a click and a confirm dialog, and each one is written to `%LO
 
 | Action | How | State |
 |---|---|---|
-| Stop a BITS download | `IBackgroundCopyJob::Cancel` | Built |
+| Stop a BITS download | `IBackgroundCopyJob::Cancel` | Built and tested |
 | Skip a Windows update | WUA `IUpdate.IsHidden = true` (can be undone: "bring back") | Built |
-| Pause all updates | WUA `IAutomaticUpdates::Pause` | Built, not yet confirmed on Windows 11 |
-| Slow down background downloads | DO background bandwidth limit (%) | Built |
-| Clear the Delivery Optimization cache | `Delete-DeliveryOptimizationCache` | Demo only |
-| Delete a big file or folder | Permanent delete with a system-path blocklist | Demo only |
+| Pause all updates | WUA `IAutomaticUpdates::Pause` | Built, not yet run on a real machine (it really pauses updates) |
+| Limit background download speed | DO absolute limit in KB/s (`Set-DOMaxBackgroundBandwidth`) | Built; a percent limit turned out not to slow real downloads |
+| Clear the Delivery Optimization cache | `Delete-DeliveryOptimizationCache` | Built and tested (admin): 2.5 GB → 0, C: free +2.18 GB |
+| Delete a big file or folder | Permanent delete after a system-path blocklist check | Built and tested: 1 GB file deleted, a folder junction's target left untouched, `C:\Windows\notepad.exe` refused |
 
-Actions that change Windows Update or other users' BITS jobs need admin. The app can restart itself elevated.
+Actions that change Windows Update, the DO cache or other users' BITS jobs need admin. The Now screen shows a **Restart as administrator** button when the app runs without it.
 
 ---
 
@@ -87,30 +88,32 @@ Actions that change Windows Update or other users' BITS jobs need admin. The app
 ## Architecture
 
 ```
-┌──────────────────────┐     reads / acts      ┌───────────────────────────┐
-│  ui  (Tauri 2 app)   │ ───────────────────▶ │ collector (Rust library)  │
-│  React + Astryx      │                       │ WMI · COM BITS · WUA COM  │
-│  Now · Timeline ·    │                       │ actions (cancel, hide,    │
-│  Big files           │                       │ pause, bandwidth, cache)  │
-└─────────┬────────────┘                       └────────────┬──────────────┘
-          │ read-only                                       │ writes (planned)
-          ▼                                                 ▼
-     ┌─────────────────────────────────────────────────────────────┐
-     │ core: shared types, naming rules, SQLite schema (WAL mode)   │
-     └─────────────────────────────────────────────────────────────┘
+┌──────────────────────┐                        ┌───────────────────────────────┐
+│  ui  (Tauri 2 app)   │  live reads + actions  │ collector (Rust library)      │
+│  React + Astryx      │ ─────────────────────▶ │ WMI · COM BITS · WUA COM      │
+│  Now · Timeline ·    │                        │ actions (cancel, hide, pause, │
+│  Big files           │                        │ speed limit, cache, delete)   │
+└─────────┬────────────┘                        └───────────────────────────────┘
+          │ read-only                     ┌───────────────────────────────────────┐
+          │                               │ winwatch-collector.exe (background)   │
+          │                               │ tray icon · ETW network · USN journal │
+          │                               │ daily folder scan                     │
+          ▼                               └──────────────┬────────────────────────┘
+     ┌───────────────────────────────────────────────────▼──────────┐
+     │ %LOCALAPPDATA%\WinWatch\winwatch.db   (SQLite, WAL mode)     │
+     │ schema, naming rules and queries live in `core`               │
+     └──────────────────────────────────────────────────────────────┘
 ```
 
 | Folder | What's in it |
 |---|---|
-| [`core/`](core/) | `winwatch-core` crate: `Download`/`DiskSample` types, DO/BITS JSON parsers, `name()` rules, SQLite schema with `open_rw`/`open_ro`. No OS calls and no UI. |
-| [`collector/`](collector/) | `winwatch-collector` crate: live readers (`read_do`, `read_bits`, `read_updates`) and actions. Will become the always-on background process. |
+| [`core/`](core/) | `winwatch-core` crate: types, DO/BITS parsers, `name()` rules, SQLite schema and queries (`timeline`, `big_files`, `scan_diff`, `prune`), the `protected` path blocklist. No OS calls and no UI. |
+| [`collector/`](collector/) | `winwatch-collector`: a library with the live readers and actions, and the background process that writes the database, shows the tray icon and runs the daily scan. |
 | [`ui/`](ui/) | Tauri 2 desktop app. Frontend in [`ui/src`](ui/src) (React 19 + Astryx + recharts), Rust commands in [`ui/src-tauri/src/lib.rs`](ui/src-tauri/src/lib.rs). |
 | [`fixtures/`](fixtures/) | Real DO/BITS output captured on a test machine (signed URLs and account names removed), used by unit tests. |
 | [`spikes/`](spikes/) | Throwaway Phase 0 experiments (ETW, USN, BITS, folder scan). Not part of the workspace. |
 
-**Planned design:** the collector runs elevated at logon through Task Scheduler ("Run with highest privileges", so UAC asks only once at install). The UI stays non-elevated and sends actions to the collector over a local named pipe.
-
----
+**How it runs after install:** the installer asks for UAC once and creates a Task Scheduler task, "WinWatch Collector". The task starts `winwatch-collector.exe --background` at every sign-in with highest privileges, so the collector can read the USN journal, ETW and all users' BITS jobs. It shows a tray icon: **Open WinWatch** starts the UI, and **Quit WinWatch** stops the collector. The UI reads the database read-only and runs actions itself; admin-only actions need the UI restarted as administrator. Only one collector runs at a time (a global mutex).
 
 ## Measured numbers
 
@@ -120,12 +123,14 @@ Everything below was measured on one Windows 11 Pro machine (details in [SPIKE_R
 |---|---|
 | One poll using PowerShell cmdlets | 1.6–3.8 s, **129–177 MB** peak RAM |
 | The same poll in native Rust (WMI/COM) | DO 13–152 ms, **12.6 MB** RAM. This is why the collector doesn't use PowerShell. |
-| Mapping a PID to its services (WMI `Win32_Service`) | 63–125 ms, no admin needed |
-| BITS enumeration, all users (admin) | 115 ms |
-| Windows Update online search | ~50 s, so it runs only on the slow poll |
-| Full `std::fs` scan of C: (no admin) | 108 s, 1.52 M files, **13.5 MB** peak RAM |
-| USN journal size | 32 MB, which holds only recent history |
-| UI debug build while open | ~273 MB (mostly WebView2). Release build not measured yet. |
+| Collector, no admin (1-hour run, 60 s interval) | **5.4–6.3 MB** working set, 2.4–3.4 MB private, **~1 s CPU per hour**, 0 errors |
+| Collector, admin (ETW + USN on) | **17 MB** working set, 5 MB private, 4.9 s CPU in ~11 min |
+| One collector cycle | 125–500 ms |
+| UI, release build, open | **~110 MB**: `ui.exe` 5.2 MB + WebView2 103.6 MB (Task Manager) |
+| Folder scan of C: (no admin, background priority) | 166 s cold / 71 s warm, **9–11 MB** peak RAM, ~6,000 folders stored |
+| Database | ~1.25 MB per folder scan; downloads stored only when they change. Pruned to 90 days of samples and the last 30 scans. Growth per day not measured yet. |
+| Windows Update online search | ~50 s, so it never runs on the fast poll |
+| Installer (NSIS) | 2.93 MiB |
 
 ### What needs admin
 
@@ -134,6 +139,10 @@ Everything below was measured on one Windows 11 Pro machine (details in [SPIKE_R
 | DO jobs, your own BITS jobs, PID→service, C: free space, folder scan, Windows Update search | Other users' BITS jobs (Chrome/Edge run as SYSTEM), per-process network bytes (ETW), USN journal, hiding/pausing updates |
 
 ---
+
+## Install
+
+Build the installer (see below), then run `WinWatch_0.1.0_x64-setup.exe`. It installs for all users (one UAC prompt), starts the collector, and adds it to sign-in. Uninstalling removes the sign-in task. The database stays in `%LOCALAPPDATA%\WinWatch` until you delete it.
 
 ## Build and run
 
@@ -153,18 +162,24 @@ cargo test --workspace
 # See what the readers find right now, no UI
 cargo run -p winwatch-collector --example peek
 
+# Run the collector by hand (opens the UI too unless --background)
+cargo run --release -p winwatch-collector -- --interval 60
+#   --once         one sample, then exit
+#   --scan         one folder scan of C:, then exit
+#   --db PATH      another database (default %LOCALAPPDATA%\WinWatch\winwatch.db)
+
 # Run the desktop app in dev mode (hot reload)
 cd ui
 npm install
 npm run tauri dev
 
-# Release build, plain .exe with no installer
+# Build the installer (release collector + UI)
 cd ui
-npx tauri build --no-bundle
-# Output: target\release\ui.exe
+npm run release
+# Output: target\release\bundle\nsis\WinWatch_0.1.0_x64-setup.exe
 ```
 
-Run from an **elevated** terminal to see Chrome/Edge (SYSTEM) BITS jobs and to use the Windows Update actions.
+Run from an **elevated** terminal to see Chrome/Edge (SYSTEM) BITS jobs, per-process network and file changes, and to use the admin actions.
 
 > Rust build output in `target/` grows to several GB (Tauri and the `windows` crate are large). `cargo clean` deletes it safely, and the next build recreates it.
 
@@ -177,29 +192,30 @@ Work goes phase by phase. The full plan is in [PLAN.md](PLAN.md) and the running
 | Phase | What | State |
 |---|---|---|
 | 0 | Spike: test every Windows API on a real machine | ✅ Done |
-| 1 | Workspace, `core` types, parsers, SQLite schema | ✅ Done (tests pass) |
-| 2 | Collector: 10-minute loop writing SQLite | 🟡 Readers done; loop and DB writes not yet |
-| 3 | Naming rules + 10 s fast poll | 🟡 Rules and tests done; Office/Chrome not yet seen live |
-| 4 | Per-process network via ETW | ⏳ Not started |
-| 5 | Disk timeline via USN journal | ⏳ Not started |
-| 6 | Folder scan compare | ⏳ Not started |
-| 7 | UI (Tauri + Astryx) | 🟡 Now screen live; Timeline and Big files still demo |
-| 8 | Actions | 🟡 BITS and Windows Update actions built, not yet tested as admin; delete and cache clear still demo |
-| 9 | Tray icon, release packaging | ⏳ Not started |
-| 10 | Final verification on real downloads | ⏳ Not started |
+| 1 | Workspace, `core` types, parsers, SQLite schema | ✅ Done |
+| 2 | Collector loop writing SQLite | ✅ Done (1-hour run, 0 errors) |
+| 3 | Naming rules + 10 s fast poll | ✅ Done; Office and Chrome downloads not yet seen live |
+| 4 | Per-process network via ETW | ✅ Done |
+| 5 | Disk timeline via USN journal | ✅ Done |
+| 6 | Folder scan compare | ✅ Done |
+| 7 | UI (Tauri + Astryx) on real data | ✅ Done |
+| 8 | Actions | ✅ Done, except a live run of *Pause updates* |
+| 9 | Tray icon, installer | 🟡 Built; installer not yet test-installed |
+| 10 | Final verification on real downloads | 🟡 Windows Update naming, a real disk drop, tests and code guards done; database growth per day and the speed limit on a live download still to measure |
 
 ### Known limits
 
 - Windows has no API to cancel a single Delivery Optimization download. For Windows Update, WinWatch skips the update, pauses updates, or limits bandwidth instead.
 - Chrome or Edge may start a cancelled BITS job again later.
 - `MSFT_DeliveryOptimizationFile` is the WMI class behind `Get-DeliveryOptimizationStatus`, but Microsoft doesn't document the class itself.
+- Clicking **Open WinWatch** in the tray while the UI is already open starts a second window.
 - Dropped on purpose, because good free tools already exist: Task-Manager-style performance history and a WizTree-style folder browser.
 
 ---
 
 ## Tech stack
 
-Rust · [`windows`](https://crates.io/crates/windows) 0.62 (COM/Win32) · [`wmi`](https://crates.io/crates/wmi) · [`rusqlite`](https://crates.io/crates/rusqlite) (bundled, WAL) · [Tauri 2](https://tauri.app) · React 19 · Astryx design system · recharts · planned: [`ferrisetw`](https://crates.io/crates/ferrisetw), [`tray-icon`](https://crates.io/crates/tray-icon)
+Rust · [`windows`](https://crates.io/crates/windows) 0.62 (COM/Win32) · [`wmi`](https://crates.io/crates/wmi) · [`rusqlite`](https://crates.io/crates/rusqlite) (bundled, WAL) · [Tauri 2](https://tauri.app) · React 19 · Astryx design system · recharts · [`ferrisetw`](https://crates.io/crates/ferrisetw) (ETW) · [`tray-icon`](https://crates.io/crates/tray-icon) · NSIS installer
 
 ## Docs in this repo
 
