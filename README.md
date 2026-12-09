@@ -14,7 +14,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Complete%20%26%20tested-brightgreen)
 ![RAM](https://img.shields.io/badge/RAM-~20%20MB-brightgreen)
-![Installer](https://img.shields.io/badge/Installer-2.9%20MB-blue)
+![Installer](https://img.shields.io/badge/Installer-3.5%20MB-blue)
 ![Privacy](https://img.shields.io/badge/Data-100%25%20local-informational)
 
 </div>
