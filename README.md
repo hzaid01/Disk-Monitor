@@ -1,15 +1,55 @@
-# WinWatch: Windows Background Download Monitor and Disk Space Tracker
+<div align="center">
 
-**WinWatch (Disk-Monitor) is a free, open-source Windows 10/11 tool written in Rust that shows what is downloading in the background and why your C: drive is filling up.** It names Windows Update, Office, Microsoft Store, Chrome and Edge downloads, tracks C: free space over time, and lets you stop a download or free up space with one confirmed click. It runs in the background on only about 20 MB of RAM.
+# WinWatch
 
-It answers two questions Windows never answers clearly:
+### Windows Background Download Monitor and Disk Space Tracker
 
-1. **What is downloading in the background right now?** It shows "Windows Update, 4.9 GB, 3% done" instead of `svchost.exe (netsvcs)` at 4 MB/s.
-2. **Where did my C: drive space go?** It keeps a timeline of free space on C: and shows which folders and files grew.
+**See what Windows is downloading in the background, and where your C: drive space went.** Names Windows Update, Office, Store, Chrome and Edge downloads, tracks C: free space over time, and lets you stop a download or free up space with one confirmed click.
 
-It can also **stop an unwanted download or free up space**, but only when you click a button and confirm.
+![Rust](https://img.shields.io/badge/Rust-1.100%2B-orange?logo=rust&logoColor=white)
+![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![SQLite](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
 
-> **Status: complete and tested.** The project is finished: all three screens (*Now*, *Timeline*, *Big files*), all actions, the background collector, the tray icon and the installer are built, and the author has installed and tested it on a real Windows machine. See [Project status](#project-status).
+![Status](https://img.shields.io/badge/Status-Complete%20%26%20tested-brightgreen)
+![RAM](https://img.shields.io/badge/RAM-~20%20MB-brightgreen)
+![Installer](https://img.shields.io/badge/Installer-2.9%20MB-blue)
+![Privacy](https://img.shields.io/badge/Data-100%25%20local-informational)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Why this exists](#why-this-exists)
+- [Features](#features)
+- [What WinWatch will never do](#what-winwatch-will-never-do)
+- [Architecture](#architecture)
+- [Measured numbers](#measured-numbers)
+- [Install](#install)
+- [Build and run](#build-and-run)
+- [Project status](#project-status)
+- [FAQ](#faq)
+- [Tech stack](#tech-stack)
+- [Docs in this repo](#docs-in-this-repo)
+
+---
+
+## Overview
+
+**WinWatch (Disk-Monitor) is a free, open-source Windows 10/11 tool written in Rust.** It answers two questions Windows never answers clearly:
+
+| | Windows shows | WinWatch shows |
+|---|---|---|
+| **What is downloading right now?** | `svchost.exe (netsvcs)` at 4 MB/s | **Windows Update, 4.9 GB, 3% done** |
+| **Where did my C: space go?** | Free space now | **A timeline, and which files and folders grew in the hour it dropped** |
+
+It can also **stop an unwanted download or free up space**, but only when you click a button and confirm. It runs on only about 20 MB of RAM and keeps everything in a local database.
+
+> **Status: complete and tested.** All three screens (*Now*, *Timeline*, *Big files*), all actions, the background collector, the tray icon and the installer are built, and the author has installed and tested it on a real Windows machine. See [Project status](#project-status).
 
 **Keywords:** Windows download monitor, background download monitor, Windows Update monitor, Delivery Optimization, BITS jobs, disk space tracker, C: drive full, disk usage over time, NTFS USN journal, WizTree alternative, Rust, Tauri 2, React, SQLite.
 
