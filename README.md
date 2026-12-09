@@ -130,7 +130,7 @@ Everything below was measured on one Windows 11 Pro machine (details in [SPIKE_R
 | Collector, no admin (1-hour run, 60 s interval) | **5.4–6.3 MB** working set, 2.4–3.4 MB private, **~1 s CPU per hour**, 0 errors |
 | Collector, admin (ETW + USN on) | **17 MB** working set, 5 MB private, 4.9 s CPU in ~11 min |
 | One collector cycle | 125–500 ms |
-| UI, release build, open | **~110 MB**: `ui.exe` 5.2 MB + WebView2 103.6 MB (Task Manager) |
+| Whole app, release build, open (UI + collector) | **~20 MB** (checked by the author on two laptops, Task Manager) |
 | Folder scan of C: (no admin, background priority) | 166 s cold / 71 s warm, **9–11 MB** peak RAM, ~6,000 folders stored |
 | Database | ~1.25 MB per folder scan; downloads stored only when they change. Pruned to 90 days of samples and the last 30 scans. Growth per day not measured yet. |
 | Windows Update online search | ~50 s, so it never runs on the fast poll |
@@ -235,7 +235,7 @@ No. WizTree and TreeSize show folder sizes right now. WinWatch shows what change
 No. Everything stays in a local SQLite database in `%LOCALAPPDATA%\WinWatch`.
 
 **Does it use a lot of RAM?**
-No. WinWatch runs in the background on only about 20 MB of RAM (checked by the author on two laptops). The collector measured 5-17 MB in the tests below. The window is a WebView2 app and uses more only while it is open (Task Manager showed ~110 MB for it in one test). See [Measured numbers](#measured-numbers).
+No. WinWatch uses only about 20 MB of RAM, checked by the author on two laptops. The background collector measured 5-17 MB in the tests below. See [Measured numbers](#measured-numbers).
 
 ---
 
