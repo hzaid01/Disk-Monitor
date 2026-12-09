@@ -1,6 +1,6 @@
 # WinWatch: Windows Background Download Monitor and Disk Space Tracker
 
-**WinWatch (Disk-Monitor) is a free, open-source Windows 10/11 tool written in Rust that shows what is downloading in the background and why your C: drive is filling up.** It names Windows Update, Office, Microsoft Store, Chrome and Edge downloads, tracks C: free space over time, and lets you stop a download or free up space with one confirmed click.
+**WinWatch (Disk-Monitor) is a free, open-source Windows 10/11 tool written in Rust that shows what is downloading in the background and why your C: drive is filling up.** It names Windows Update, Office, Microsoft Store, Chrome and Edge downloads, tracks C: free space over time, and lets you stop a download or free up space with one confirmed click. It runs in the background on only about 20 MB of RAM.
 
 It answers two questions Windows never answers clearly:
 
@@ -235,7 +235,7 @@ No. WizTree and TreeSize show folder sizes right now. WinWatch shows what change
 No. Everything stays in a local SQLite database in `%LOCALAPPDATA%\WinWatch`.
 
 **Does it use a lot of RAM?**
-The background collector uses about 5-17 MB. The window uses about 110 MB while it is open. See [Measured numbers](#measured-numbers).
+No. WinWatch runs in the background on only about 20 MB of RAM (checked by the author on two laptops). The collector measured 5-17 MB in the tests below. The window is a WebView2 app and uses more only while it is open (Task Manager showed ~110 MB for it in one test). See [Measured numbers](#measured-numbers).
 
 ---
 
