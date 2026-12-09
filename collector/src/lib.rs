@@ -2,9 +2,16 @@
 //! APIs and their admin needs are from SPIKE_RESULTS.md. Every function here blocks: call it off the UI thread.
 
 mod actions;
+mod net;
+mod scan;
 mod sources;
+mod usn;
 
-pub use actions::{cancel_bits, clear_do_cache, do_bandwidth_pct, is_admin, open_update_settings, pause_updates, relaunch_as_admin, set_do_bandwidth_pct, set_update_hidden};
+pub use net::NetTrace;
+pub use scan::{background_priority, scan};
+pub use usn::UsnJournal;
+
+pub use actions::{cancel_bits, clear_do_cache, delete_path, do_bandwidth, do_cache_bytes, is_admin, open_update_settings, pause_updates, relaunch_as_admin, set_do_bandwidth_kbs, set_update_hidden};
 pub use sources::{PendingUpdate, read_bits, read_do, read_updates};
 
 pub type Result<T> = std::result::Result<T, String>;

@@ -32,7 +32,7 @@ type Row = {
   bps: number; // computed here from the previous poll
 };
 type Update = {id: string; title: string; is_downloaded: boolean; is_hidden: boolean; max_download_bytes: number};
-type Status = {is_admin: boolean; bandwidth_pct: number | null};
+type Status = {is_admin: boolean; bandwidth: [kbs: number, pct: number] | null}; // 0 = not set
 
 const POLL_MS = 10_000;
 const SOURCE = {do: {label: 'Delivery Optimization', color: 'blue'}, bits: {label: 'BITS', color: 'purple'}} as const;
@@ -131,13 +131,13 @@ export function NowPage() {
     );
 
   const setLimit = (value: string) => {
-    const pct = Number(value);
+    const kbs = Number(value);
     ask(
-      pct === 100 ? 'Remove the speed limit?' : `Limit background downloads to ${pct}%?`,
+      kbs === 0 ? 'Remove the speed limit?' : `Limit background downloads to ${fmtSpeed(kbs * 1000)}?`,
       'Applies to Windows Update, Store and Office downloads that run in the background (Delivery Optimization). Foreground downloads are not affected.',
       'Apply',
-      () => invoke('set_bandwidth', {pct}).then(() => setStatus(s => (s ? {...s, bandwidth_pct: pct} : s))),
-      pct === 100 ? 'Speed limit removed.' : `Background downloads limited to ${pct}%.`,
+      () => invoke('set_bandwidth', {kbs}).then(() => setStatus(s => (s ? {...s, bandwidth: [kbs, 0]} : s))),
+      kbs === 0 ? 'Speed limit removed.' : `Background downloads limited to ${fmtSpeed(kbs * 1000)}.`,
     );
   };
 
@@ -148,7 +148,9 @@ export function NowPage() {
   const cached = (rows ?? []).filter(isIdleCache);
   const active = shown.filter(r => r.bps > 0 || r.state === 'Downloading' || r.state === 'Transferring');
   const totalBps = shown.reduce((s, r) => s + r.bps, 0);
-  const limit = status?.bandwidth_pct ?? null;
+  // A percent set elsewhere (Windows Settings, or older WinWatch) shows as its own entry; choosing a speed replaces it.
+  const [kbs, pct] = status?.bandwidth ?? [0, 0];
+  const limit = status?.bandwidth ? (kbs === 0 && pct > 0 && pct < 100 ? 'pct' : String(kbs)) : null;
 
   const columns: TableColumn<Row>[] = [
     {
@@ -266,13 +268,15 @@ export function NowPage() {
                     label="Background download speed limit"
                     isLabelHidden
                     size="sm"
-                    value={limit === null ? undefined : String(limit)}
-                    onChange={v => v && v !== String(limit) && setLimit(v)}
+                    value={limit ?? undefined}
+                    onChange={v => v && v !== limit && v !== 'pct' && setLimit(v)}
                     isDisabled={limit === null}
                     isLoading={status === null}
-                    options={[...new Set([10, 25, 50, ...(limit ? [limit] : []), 100])]
-                      .sort((a, b) => a - b)
-                      .map(p => ({value: String(p), label: p === 100 ? 'No limit' : `${p}% of bandwidth`}))}
+                    options={[
+                      ...(limit === 'pct' ? [{value: 'pct', label: `${pct}% of measured speed`}] : []),
+                      ...[...new Set([500, 1000, 2000, 5000, ...(kbs ? [kbs] : [])])].sort((a, b) => a - b).map(k => ({value: String(k), label: fmtSpeed(k * 1000)})),
+                      {value: '0', label: 'No limit'},
+                    ]}
                   />
                   <Text type="supporting" color="secondary">Windows Update, Store, Office</Text>
                 </VStack>

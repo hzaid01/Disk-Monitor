@@ -24,8 +24,15 @@ export function fmtTime(ms: number, withDay = true): string {
   return new Intl.DateTimeFormat(undefined, withDay ? {weekday: 'short', hour: 'numeric', minute: '2-digit'} : {hour: 'numeric', minute: '2-digit'}).format(ms);
 }
 
-// UI-side mirror of the delete blocklist; the real check lives in Rust `core` (PLAN Phase 8) and runs again before any delete.
-const PROTECTED = [/^c:\\windows(\\|$)/i, /^c:\\program files/i, /^c:\\programdata\\microsoft(\\|$)/i, /^c:\\(pagefile|hiberfil|swapfile)\.sys$/i];
+// UI-side mirror of core/src/protect.rs, only to grey out buttons; Rust checks again before any delete.
+const PROTECTED = [
+  /^[a-z]:\\?$/i,
+  /^[a-z]:\\(windows|recovery|boot|system volume information|\$[^\\]*)(\\|$)/i,
+  /^[a-z]:\\program files/i,
+  /^[a-z]:\\programdata\\microsoft(\\|$)/i,
+  /^[a-z]:\\(pagefile\.sys|hiberfil\.sys|swapfile\.sys|bootmgr|programdata|users)\\?$/i,
+  /^[a-z]:\\users\\[^\\]+\\?$/i,
+];
 
 export function isProtected(path: string): boolean {
   return PROTECTED.some(re => re.test(path));

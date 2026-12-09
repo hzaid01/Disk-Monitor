@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "release": "cargo build --release -p winwatch-collector && node -e \"require('fs').mkdirSync('src-tauri/binaries',{recursive:true});require('fs').copyFileSync('../target/release/winwatch-collector.exe','src-tauri/binaries/winwatch-collector-x86_64-pc-windows-msvc.exe')\" && tauri build --config src-tauri/tauri.release.conf.json"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.17",

@@ -73,18 +73,32 @@ fn ps(script: &str) -> Result<String> {
     }
 }
 
-/// Current DO background bandwidth limit, percent; 100 = no limit (Windows also reports "no limit" as 0).
-pub fn do_bandwidth_pct() -> Result<u8> {
-    let pct: u8 = ps("Get-DOPercentageMaxBackgroundBandwidth")?.parse().map_err(|e| format!("{e}"))?;
-    Ok(if pct == 0 { 100 } else { pct })
+/// Current DO background limits: (absolute KB/s, percent of DO's measured bandwidth); 0 = not set. No admin needed.
+pub fn do_bandwidth() -> Result<(u32, u8)> {
+    let out = ps(r#"$c = Get-DOConfig; "$($c.DownBackLimitBps) $($c.DownBackLimitPct)""#)?;
+    let (kbs, pct) = out.split_once(' ').ok_or_else(|| format!("unexpected Get-DOConfig output {out:?}"))?;
+    Ok((kbs.parse().map_err(|e| format!("{e}"))?, pct.parse().map_err(|e| format!("{e}"))?))
 }
 
-/// Limits background Windows Update / Store downloads to `pct` % of bandwidth. Needs admin.
-pub fn set_do_bandwidth_pct(pct: u8) -> Result<()> {
-    if !(1..=100).contains(&pct) {
-        return Err("percent must be 1–100".into());
+/// Limits background Windows Update / Store / Office downloads to `kbs` KB/s; 0 = no limit. Needs admin.
+/// Absolute, not a percent: the percent is of DO's own bandwidth estimate, and 10% left a live 4.8 GB Windows Update at
+/// 1.2–3 MB/s (2026-12-09). A percent also applies on top of the absolute value, so it is set to 100
+/// (`-Reset` brought back an old 45% on this PC instead of clearing it).
+pub fn set_do_bandwidth_kbs(kbs: u32) -> Result<()> {
+    if kbs > 1_000_000 {
+        return Err("limit must be at most 1,000,000 KB/s".into());
     }
-    ps(&format!("Set-DOPercentageMaxBackgroundBandwidth -Percentage {pct}")).map(|_| ())
+    let cmd = if kbs == 0 {
+        "Set-DOPercentageMaxBackgroundBandwidth -MaxBackgroundBandwidthPercentage 100; Set-DOMaxBackgroundBandwidth -Reset".to_string()
+    } else {
+        format!("Set-DOPercentageMaxBackgroundBandwidth -MaxBackgroundBandwidthPercentage 100; Set-DOMaxBackgroundBandwidth -MaxBackgroundBandwidth {kbs}")
+    };
+    ps(&cmd).map(|_| ())
+}
+
+/// Bytes of finished update files Delivery Optimization keeps to share with other PCs. No admin needed.
+pub fn do_cache_bytes() -> Result<i64> {
+    ps("(Get-DeliveryOptimizationPerfSnap).CacheSizeBytes")?.parse().map_err(|e| format!("{e}"))
 }
 
 /// Deletes Delivery Optimization's cached update files (Windows downloads them again if needed). Needs admin.
@@ -92,12 +106,53 @@ pub fn clear_do_cache() -> Result<()> {
     ps("Delete-DeliveryOptimizationCache -Force").map(|_| ())
 }
 
+/// Deletes a file or folder permanently (no Recycle Bin), after the blocklist check. The only delete in WinWatch.
+/// A junction or symlink is removed as a link; std's remove_dir_all never follows one, so its target stays.
+pub fn delete_path(path: &str) -> Result<()> {
+    if let Some(why) = winwatch_core::protected(path) {
+        return Err(format!("WinWatch never deletes {why}: {path}"));
+    }
+    let ft = std::fs::symlink_metadata(path).map_err(|e| e.to_string())?.file_type();
+    let r = if ft.is_dir() {
+        std::fs::remove_dir_all(path)
+    } else if ft.is_symlink() {
+        std::fs::remove_dir(path).or_else(|_| std::fs::remove_file(path))
+    } else {
+        std::fs::remove_file(path)
+    };
+    r.map_err(|e| e.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
+    fn delete_keeps_junction_targets_and_refuses_system_paths() {
+        let root = std::env::temp_dir().join(format!("winwatch-del-test-{}", std::process::id()));
+        let (victim, keep) = (root.join("victim"), root.join("keep"));
+        std::fs::create_dir_all(victim.join("sub")).unwrap();
+        std::fs::create_dir_all(&keep).unwrap();
+        std::fs::write(victim.join(r"sub\a.bin"), b"x").unwrap();
+        std::fs::write(keep.join("precious.txt"), b"x").unwrap();
+        let junction = |at: &std::path::Path| {
+            assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(at).arg(&keep).output().unwrap().status.success());
+        };
+        junction(&victim.join("link"));
+        junction(&root.join("link2"));
+        let s = |p: &std::path::Path| p.to_string_lossy().into_owned();
+
+        super::delete_path(&s(&victim)).unwrap();
+        assert!(!victim.exists());
+        super::delete_path(&s(&root.join("link2"))).unwrap();
+        assert!(!root.join("link2").exists());
+        assert!(keep.join("precious.txt").exists(), "junction target untouched");
+        assert!(super::delete_path(r"C:\Windows\System32\drivers\etc\hosts").unwrap_err().contains("never deletes"));
+        super::delete_path(&s(&root)).unwrap(); // test temp dir only
+    }
+
+
+    #[test]
     fn rejects_injection_in_update_id() {
         assert!(super::set_update_hidden("x' OR IsInstalled=1 OR UpdateID='y", true).is_err());
-        assert!(super::set_do_bandwidth_pct(0).is_err());
-        assert!(super::set_do_bandwidth_pct(101).is_err());
+        assert!(super::set_do_bandwidth_kbs(1_000_001).is_err());
     }
 }

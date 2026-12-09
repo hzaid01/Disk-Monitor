@@ -9,7 +9,7 @@ fn main() {
         Ok((v, all)) => println!("BITS: {} jobs (all users: {all}), unfinished: {}", v.len(), v.iter().filter(|d| d.state != "Transferred" && d.state != "Acknowledged").count()),
         Err(e) => println!("BITS error: {e}"),
     }
-    println!("DO bandwidth limit: {:?}", winwatch_collector::do_bandwidth_pct());
+    println!("DO bandwidth limit: {:?}", winwatch_collector::do_bandwidth());
     let t = std::time::Instant::now();
     match winwatch_collector::read_updates() {
         Ok(v) => { println!("Windows Update: {} pending in {:?}", v.len(), t.elapsed()); for u in &v { println!("  {} | {} | downloaded {} | hidden {} | {} bytes", u.id, u.title, u.is_downloaded, u.is_hidden, u.max_download_bytes); } }

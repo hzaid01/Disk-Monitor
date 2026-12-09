@@ -1,7 +1,10 @@
 //! Shared types, parsers and the SQLite layer. No OS calls, no UI (SPEC §2).
 
 mod db;
-pub use db::{SCHEMA, insert_sample, open_ro, open_rw};
+mod protect;
+pub use protect::protected;
+pub use db::{BIG_FILE_BYTES, BigFile, DiskDrop, Growth, SCAN_MIN_BYTES, ScanCompare, Timeline, big_files, SCHEMA, USN_MIN_BYTES, growth, insert_sample, insert_scan, last_scan_ts, open_ro, open_rw, prune, scan_diff, timeline, usn_cursor};
+pub use rusqlite::{Connection, Result as DbResult};
 
 use serde::{Deserialize, Serialize};
 
@@ -53,6 +56,32 @@ pub struct DiskSample {
     pub volume: String,
     pub free_bytes: i64,
     pub total_bytes: i64,
+}
+
+/// Network bytes of one process since the previous sample (ETW, admin only). `services` = services hosted in it, e.g. "DoSvc" for an svchost.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NetSample {
+    pub pid: u32,
+    pub process: String,
+    pub services: String,
+    pub bytes_in: i64,
+    pub bytes_out: i64,
+}
+
+/// One file changed since the last read of the USN journal, with its size now (0 = deleted). `reason` = USN_REASON_* flags.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FileChange {
+    pub path: String,
+    pub reason: u32,
+    pub bytes: i64,
+}
+
+/// Changes from one journal read plus where to resume next time.
+#[derive(Debug, Clone, PartialEq)]
+pub struct UsnBatch {
+    pub changes: Vec<FileChange>,
+    pub journal_id: i64,
+    pub next_usn: i64,
 }
 
 #[derive(Debug, Clone, PartialEq)]

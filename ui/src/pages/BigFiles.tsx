@@ -1,3 +1,6 @@
+import {useEffect, useState} from 'react';
+import {invoke} from '@tauri-apps/api/core';
+import {Banner} from '@astryxdesign/core/Banner';
 import {Layout, LayoutContent, LayoutHeader} from '@astryxdesign/core/Layout';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
@@ -8,8 +11,13 @@ import {Button} from '@astryxdesign/core/Button';
 import {useToast} from '@astryxdesign/core/Toast';
 import {useImperativeAlertDialog} from '@astryxdesign/core/AlertDialog';
 import {LineChart, Line, YAxis, ResponsiveContainer} from 'recharts';
-import {BIG_FILES, type BigFile} from '../data';
 import {fmtBytes, isProtected} from '../format';
+
+// Shape of winwatch_core::BigFile (ui/src-tauri/src/lib.rs `big_files`): one size per daily scan, oldest first.
+type BigFile = {path: string; bytes: number; history: number[]};
+
+const WSL_NOTE = 'WSL disk. Deleting it deletes your Linux install; shrink it with WSL tools instead.';
+const noteFor = (path: string) => (/\\ext4\.vhdx$/i.test(path) ? WSL_NOTE : undefined);
 
 const BLUE = 'var(--color-data-categorical-blue, #0171E3)';
 
@@ -28,8 +36,13 @@ function Sparkline({data}: {data: number[]}) {
 export function BigFilesPage() {
   const showToast = useToast();
   const confirm = useImperativeAlertDialog();
+  const [files, setFiles] = useState<BigFile[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    invoke<BigFile[]>('big_files').then(setFiles, e => setError(String(e)));
+  }, []);
   const {sortedData, sortConfig} = useTableSortableState<BigFile>({
-    data: BIG_FILES,
+    data: files ?? [],
     defaultSort: [{sortKey: 'bytes', direction: 'descending'}],
   });
   const sortPlugin = useTableSortable<BigFile>(sortConfig);
@@ -37,11 +50,14 @@ export function BigFilesPage() {
   const deleteFile = (f: BigFile) =>
     confirm.show({
       title: 'Delete permanently?',
-      description: `${f.note ? f.note + ' ' : ''}${f.path} (${fmtBytes(f.bytes)}) will be deleted permanently. It does not go to the Recycle Bin and cannot be undone.`,
+      description: `${noteFor(f.path) ? noteFor(f.path) + ' ' : ''}${f.path} (${fmtBytes(f.bytes)}) will be deleted permanently. It does not go to the Recycle Bin and cannot be undone.`,
       actionLabel: 'Delete permanently',
       onAction: () => {
         confirm.hide();
-        showToast({body: `Demo: ${f.path} would be deleted here.`});
+        invoke('delete_path', {path: f.path}).then(() => {
+          showToast({body: `Deleted ${f.path}.`});
+          setFiles(fs => fs?.filter(x => x.path !== f.path) ?? fs);
+        }, e => showToast({body: `Delete failed: ${String(e)}`, type: 'error'}));
       },
     });
 
@@ -53,11 +69,11 @@ export function BigFilesPage() {
       renderCell: f => (
         <VStack gap={0.5}>
           <Text maxLines={1} wordBreak="break-all">{f.path}</Text>
-          {f.note && <Text type="supporting" color="secondary">{f.note}</Text>}
+          {noteFor(f.path) && <Text type="supporting" color="secondary">{noteFor(f.path)}</Text>}
         </VStack>
       ),
     },
-    {key: 'history', header: 'Last 7 days', width: pixel(140), renderCell: f => <Sparkline data={f.history} />},
+    {key: 'history', header: 'Last 7 scans', width: pixel(140), renderCell: f => <Sparkline data={f.history} />},
     {
       key: 'growth',
       header: 'Change',
@@ -90,13 +106,23 @@ export function BigFilesPage() {
         <LayoutHeader hasDivider padding={6}>
           <VStack gap={1}>
             <Heading level={1}>Big files</Heading>
-            <Text color="secondary">Files and folders that are large or keep growing.</Text>
+            <Text color="secondary">Files of 100 MB or more on C:, from the daily folder scan.</Text>
           </VStack>
         </LayoutHeader>
       }
       content={
         <LayoutContent padding={6}>
-          <Table<BigFile> data={sortedData} columns={columns} idKey="path" hasHover plugins={{sort: sortPlugin}} />
+          <VStack gap={4}>
+            {error && <Banner status="warning" title="No scan to show" description={error} collapsible={false} />}
+            <Table<BigFile>
+              data={sortedData}
+              columns={columns}
+              idKey="path"
+              hasHover
+              plugins={{sort: sortPlugin}}
+              emptyState={<Text color="secondary">{files ? 'No folder scan yet. WinWatch scans C: once a day; it takes a few minutes.' : 'Reading…'}</Text>}
+            />
+          </VStack>
           {confirm.element}
         </LayoutContent>
       }
