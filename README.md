@@ -24,6 +24,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Screenshots](#screenshots)
 - [Why this exists](#why-this-exists)
 - [Features](#features)
 - [What WinWatch will never do](#what-winwatch-will-never-do)
@@ -52,6 +53,28 @@ It can also **stop an unwanted download or free up space**, but only when you cl
 > **Status: complete and tested.** All three screens (*Now*, *Timeline*, *Big files*), all actions, the background collector, the tray icon and the installer are built, and the author has installed and tested it on a real Windows machine. See [Project status](#project-status).
 
 **Keywords:** Windows download monitor, background download monitor, Windows Update monitor, Delivery Optimization, BITS jobs, disk space tracker, C: drive full, disk usage over time, NTFS USN journal, WizTree alternative, Rust, Tauri 2, React, SQLite.
+
+---
+
+## Screenshots
+
+### Now: what Windows is downloading in the background
+
+Refreshes every 10 seconds. Shows active downloads with a readable name, the background speed limit, leftover Delivery Optimization files, and pending Windows updates with their real names.
+
+![WinWatch Now screen: active downloads, background speed limit and pending Windows updates](docs/screenshots/now.png)
+
+### Timeline: where your C: drive space went
+
+C: free space over the last 7 days. Shaded hours are drops that WinWatch can explain, with the files that grew and a Delete button for each.
+
+![WinWatch Timeline screen: C: free space chart and the files that grew in the hour it dropped](docs/screenshots/timeline.png)
+
+### Big files: files of 100 MB or more
+
+From the daily folder scan of C:, with each file's size over the last 7 scans. System files are marked Protected and have no Delete button.
+
+![WinWatch Big files screen: the largest files on C: with size history and protected system files](docs/screenshots/big-files.png)
 
 ---
 
