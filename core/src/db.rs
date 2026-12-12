@@ -321,9 +321,19 @@ pub fn open_rw(path: impl AsRef<Path>) -> Result<Connection> {
     let conn = Connection::open(path)?;
     conn.busy_timeout(std::time::Duration::from_secs(10))?; // the scan thread and the poll loop each hold a connection
     conn.pragma_update(None, "journal_mode", "WAL")?;
-    conn.execute_batch(SCHEMA)?;
+    let version: i32 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    if version > SCHEMA_VERSION {
+        // A newer WinWatch wrote this file: don't touch tables this build doesn't know.
+        return Err(rusqlite::Error::InvalidParameterName(format!("database schema {version} is newer than this WinWatch ({SCHEMA_VERSION})")));
+    }
+    conn.execute_batch(SCHEMA)?; // creates missing tables; existing ones are left as they are
+    // Schema changes go here as `if version < N { ALTER TABLE ... }`, then SCHEMA_VERSION = N.
+    conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     Ok(conn)
 }
+
+/// Bump when SCHEMA changes, and add the migration in `open_rw`. 0 = a database from before versioning (same as 1).
+pub const SCHEMA_VERSION: i32 = 1;
 
 /// UI's connection: can never write.
 pub fn open_ro(path: impl AsRef<Path>) -> Result<Connection> {
@@ -387,6 +397,18 @@ pub fn insert_sample(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn schema_version_is_set_and_newer_files_are_refused() {
+        let path = std::env::temp_dir().join(format!("winwatch-version-test-{}.db", std::process::id()));
+        let v = |c: &Connection| c.pragma_query_value(None, "user_version", |r| r.get::<_, i32>(0)).unwrap();
+        assert_eq!(v(&open_rw(&path).unwrap()), SCHEMA_VERSION);
+        Connection::open(&path).unwrap().pragma_update(None, "user_version", SCHEMA_VERSION + 1).unwrap();
+        assert!(open_rw(&path).unwrap_err().to_string().contains("newer"));
+        for ext in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{ext}", path.display())); // test temp file only
+        }
+    }
 
     #[test]
     fn writes_and_reads_a_sample() {

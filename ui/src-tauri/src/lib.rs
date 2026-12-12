@@ -80,7 +80,8 @@ async fn timeline() -> Res<winwatch_core::Timeline> {
 
 #[tauri::command]
 async fn big_files() -> Res<Vec<winwatch_core::BigFile>> {
-    read_db(|c| winwatch_core::big_files(c, 50, 7)).await
+    // The list comes from the last daily scan: drop files deleted since then (by WinWatch or anyone else).
+    read_db(|c| winwatch_core::big_files(c, 50, 7).map(|fs| fs.into_iter().filter(|f| std::path::Path::new(&f.path).exists()).collect())).await
 }
 
 #[tauri::command]

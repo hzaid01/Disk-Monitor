@@ -51,7 +51,7 @@ pub fn set_update_hidden(update_id: &str, hidden: bool) -> Result<()> {
     }
 }
 
-/// Windows Update Agent's own pause. shortcut: unverified whether Win 11 honours it (PLAN Phase 8), test before release.
+/// Windows Update Agent's own pause.
 pub fn pause_updates() -> Result<()> {
     com_init();
     unsafe {
@@ -67,15 +67,18 @@ pub fn open_update_settings() -> Result<()> {
 /// Runs one documented DeliveryOptimization cmdlet. Rare user actions only, never on a poll.
 fn ps(script: &str) -> Result<String> {
     // CREATE_NO_WINDOW: from the GUI app, powershell.exe would otherwise flash a console window.
+    // ErrorActionPreference=Stop: any failed cmdlet in "A; B" ends the script with exit code 1, so the exit code is the verdict
+    // (stderr also carries harmless warnings and progress text).
     let out = Command::new("powershell.exe")
-        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .args(["-NoProfile", "-NonInteractive", "-Command", &format!("$ErrorActionPreference = 'Stop'; {script}")])
         .creation_flags(0x0800_0000)
         .output()
         .map_err(|e| e.to_string())?;
-    if out.status.success() && out.stderr.is_empty() {
+    if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
     } else {
-        Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+        let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        Err(if err.is_empty() { format!("PowerShell failed ({})", out.status) } else { err })
     }
 }
 
@@ -119,6 +122,20 @@ pub fn delete_path(path: &str) -> Result<()> {
         return Err(format!("WinWatch never deletes {why}: {path}"));
     }
     let ft = std::fs::symlink_metadata(path).map_err(|e| e.to_string())?.file_type();
+    // The text check alone can be walked around with a short name (C:\PROGRA~1) or a junction in a parent folder:
+    // check the real path too. A link itself is deleted as a link, so only its parent is resolved.
+    let real = if ft.is_symlink() {
+        let p = std::path::Path::new(path);
+        let parent = p.parent().ok_or("no parent folder")?;
+        std::fs::canonicalize(parent).map_err(|e| e.to_string())?.join(p.file_name().ok_or("no file name")?)
+    } else {
+        std::fs::canonicalize(path).map_err(|e| e.to_string())?
+    };
+    let real = real.to_string_lossy();
+    let real = real.strip_prefix(r"\\?\").unwrap_or(&real); // a \\?\UNC\ path stays "not a full path" and is refused
+    if let Some(why) = winwatch_core::protected(real) {
+        return Err(format!("WinWatch never deletes {why}: {path} (really {real})"));
+    }
     let r = if ft.is_dir() {
         std::fs::remove_dir_all(path)
     } else if ft.is_symlink() {
@@ -152,7 +169,13 @@ mod tests {
         assert!(!root.join("link2").exists());
         assert!(keep.join("precious.txt").exists(), "junction target untouched");
         assert!(super::delete_path(r"C:\Windows\System32\drivers\etc\hosts").unwrap_err().contains("never deletes"));
-        super::delete_path(&s(&root)).unwrap(); // test temp dir only
+        // Bypasses of the text check: a junction in a parent folder, and an 8.3 short name.
+        assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(root.join("win")).arg(r"C:\Windows").output().unwrap().status.success());
+        assert!(super::delete_path(&s(&root.join(r"win\System32\drivers\etc\hosts"))).unwrap_err().contains("never deletes"));
+        if std::path::Path::new(r"C:\PROGRA~1").exists() {
+            assert!(super::delete_path(r"C:\PROGRA~1").unwrap_err().contains("never deletes"));
+        }
+        super::delete_path(&s(&root)).unwrap(); // test temp dir only; the C:\Windows junction is removed as a link
     }
 
 

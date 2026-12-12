@@ -34,8 +34,30 @@ fn run_scan(db: &str) {
 // Big system files every Windows PC has; a missing one is just skipped.
 const WATCH: &[&str] = &[r"C:\hiberfil.sys", r"C:\pagefile.sys", r"C:\swapfile.sys"];
 
+/// To stderr and to %ProgramData%\WinWatch\collector.log: a release build started by the sign-in task has no console.
 fn log(msg: impl std::fmt::Display) {
-    eprintln!("{} {msg}", now());
+    use std::io::Write;
+    static FILE: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> = std::sync::OnceLock::new();
+    let line = format!("{} {msg}\n", now());
+    eprint!("{line}");
+    let file = FILE.get_or_init(|| {
+        let dir = std::path::PathBuf::from(std::env::var_os("ProgramData")?).join("WinWatch");
+        std::fs::create_dir_all(&dir).ok()?;
+        let path = dir.join("collector.log");
+        if std::fs::metadata(&path).is_ok_and(|m| m.len() > 1_000_000) {
+            let _ = std::fs::rename(&path, dir.join("collector.old.log")); // keep the log at most ~2 MB
+        }
+        std::fs::OpenOptions::new().create(true).append(true).open(path).ok().map(std::sync::Mutex::new)
+    });
+    if let Some(Ok(mut f)) = file.as_ref().map(|m| m.lock()) {
+        let _ = f.write_all(line.as_bytes());
+    }
+}
+
+/// Logs the error and exits with code 1, so the sign-in task counts it as a failure and restarts the collector.
+fn die(msg: impl std::fmt::Display) -> ! {
+    log(format_args!("fatal: {msg}"));
+    std::process::exit(1)
 }
 
 fn now() -> i64 {
@@ -72,18 +94,45 @@ fn sample() -> (Vec<Download>, Vec<DiskSample>, Vec<FileSize>) {
     (dl, disks, files)
 }
 
+/// Runs the collector as a `--worker` child and starts it again after a crash.
+/// Task Scheduler's own restart-on-failure only covers a failed launch, not a process that dies later.
+fn supervise(args: &[String]) {
+    let exe = std::env::current_exe().unwrap_or_else(|e| die(e));
+    let mut extra = vec!["--worker"];
+    let mut quick_fails = 0;
+    loop {
+        let started = std::time::Instant::now();
+        match std::process::Command::new(&exe).args(&args[1..]).args(&extra).status() {
+            Ok(s) if s.success() => return, // quit from the tray, or another collector already runs
+            Ok(s) => log(format_args!("collector stopped ({s}), restarting in 30 s")),
+            Err(e) => die(format_args!("cannot start the collector: {e}")),
+        }
+        quick_fails = if started.elapsed() < Duration::from_secs(300) { quick_fails + 1 } else { 1 };
+        if quick_fails >= 5 {
+            die("the collector crashed 5 times in a row within 5 minutes of starting; giving up until the next sign-in");
+        }
+        extra = vec!["--worker", "--background"]; // a restart must not open the UI again
+        std::thread::sleep(Duration::from_secs(30));
+    }
+}
+
 fn main() {
+    // panic = "abort" in release: the hook is the only place a panic's message can be kept.
+    std::panic::set_hook(Box::new(|info| log(format_args!("panic: {info}"))));
     let args: Vec<String> = std::env::args().collect();
     let arg = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
-    let interval: u64 = arg("--interval").map_or(600, |s| s.parse().expect("--interval must be seconds"));
+    let interval: u64 = arg("--interval").map_or(600, |s| s.parse().unwrap_or_else(|_| die("--interval must be seconds")));
     let db = arg("--db").unwrap_or_else(|| {
-        let dir = std::path::PathBuf::from(std::env::var("LOCALAPPDATA").expect("LOCALAPPDATA not set")).join("WinWatch");
-        std::fs::create_dir_all(&dir).expect("cannot create %LOCALAPPDATA%\\WinWatch");
+        let dir = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap_or_else(|| die("LOCALAPPDATA not set"))).join("WinWatch");
+        std::fs::create_dir_all(&dir).unwrap_or_else(|e| die(format_args!("cannot create {}: {e}", dir.display())));
         dir.join("winwatch.db").to_string_lossy().into_owned()
     });
     let once = args.iter().any(|a| a == "--once");
     if args.iter().any(|a| a == "--scan") {
         return run_scan(&db);
+    }
+    if !once && !args.iter().any(|a| a == "--worker") {
+        return supervise(&args);
     }
     // One collector per PC: a second one would stop the first one's ETW session (same name) and write duplicate samples.
     // The handle is never closed, so Windows holds the mutex until this process exits.
@@ -97,7 +146,7 @@ fn main() {
     }
     let scanning = Arc::new(AtomicBool::new(false));
 
-    let mut conn = open_rw(&db).unwrap_or_else(|e| panic!("cannot open {db}: {e}"));
+    let mut conn = open_rw(&db).unwrap_or_else(|e| die(format_args!("cannot open {db}: {e}")));
     let admin = winwatch_collector::is_admin();
     log(format_args!("collector started: db={db} interval={interval}s admin={admin}"));
     // Per-process network needs admin (ETW); without it the rest still runs.
