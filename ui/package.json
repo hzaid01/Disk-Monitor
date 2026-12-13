@@ -1,14 +1,14 @@
 {
   "name": "ui",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "release": "cargo build --release -p winwatch-collector && node -e \"require('fs').mkdirSync('src-tauri/binaries',{recursive:true});require('fs').copyFileSync('../target/release/winwatch-collector.exe','src-tauri/binaries/winwatch-collector-x86_64-pc-windows-msvc.exe')\" && tauri build --config src-tauri/tauri.release.conf.json"
+    "release": "cargo build --release -p winwatch-collector && node -e \"require('fs').mkdirSync('src-tauri/binaries',{recursive:true});require('fs').copyFileSync('../target/release/winwatch-collector.exe','src-tauri/binaries/winwatch-collector-x86_64-pc-windows-msvc.exe')\" && tauri build --config src-tauri/tauri.release.conf.json && node scripts/latest-json.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.17",
@@ -17,6 +17,7 @@
     "@stylexjs/stylex": "^0.19.2",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-opener": "^2",
+    "@tauri-apps/plugin-updater": "^2.14.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "recharts": "^3.11.3"

@@ -174,9 +174,9 @@ Actions that change Windows Update, the DO cache or other users' BITS jobs need 
 
 | Folder | What's in it |
 |---|---|
-| [`core/`](core/) | `winwatch-core` crate: types, DO/BITS parsers, `name()` rules, SQLite schema and queries (`timeline`, `big_files`, `scan_diff`, `prune`), the `protected` path blocklist. No OS calls and no UI. |
-| [`collector/`](collector/) | `winwatch-collector`: a library with the live readers and actions, and the background process that writes the database, shows the tray icon and runs the daily scan. |
-| [`ui/`](ui/) | Tauri 2 desktop app. Frontend in [`ui/src`](ui/src) (React 19 + Astryx + recharts), Rust commands in [`ui/src-tauri/src/lib.rs`](ui/src-tauri/src/lib.rs). |
+| [`core/`](core/) | [`winwatch-core`](https://crates.io/crates/winwatch-core) crate: types, DO/BITS parsers, `name()` rules, SQLite schema and queries (`timeline`, `big_files`, `scan_diff`, `prune`), the `protected` path blocklist. No OS calls and no UI. |
+| [`collector/`](collector/) | [`winwatch-collector`](https://crates.io/crates/winwatch-collector): a library with the live readers and actions, and the background process that writes the database, shows the tray icon and runs the daily scan. |
+| [`ui/`](ui/) | [`winwatch-desktop`](https://crates.io/crates/winwatch-desktop): Tauri 2 desktop app. Frontend in [`ui/src`](ui/src) (React 19 + Astryx + recharts), Rust commands in [`ui/src-tauri/src/lib.rs`](ui/src-tauri/src/lib.rs). |
 | [`fixtures/`](fixtures/) | Real DO/BITS output captured on a test machine (signed URLs and account names removed), used by unit tests. |
 | [`spikes/`](spikes/) | Throwaway Phase 0 experiments (ETW, USN, BITS, folder scan). Not part of the workspace. |
 
@@ -209,7 +209,9 @@ Everything below was measured on one Windows 11 Pro machine (details in [SPIKE_R
 
 ## Install
 
-Build the installer (see below), then run `WinWatch_0.1.0_x64-setup.exe`. It installs for all users (one UAC prompt), starts the collector, and adds it to sign-in. Uninstalling removes the sign-in task. The database stays in `%LOCALAPPDATA%\WinWatch` until you delete it.
+Download `WinWatch_<version>_x64-setup.exe` from [Releases](https://github.com/hzaid01/Disk-Monitor/releases/latest) (or build it, see below) and run it. It installs for all users (one UAC prompt), starts the collector, and adds it to sign-in. Uninstalling removes the sign-in task. The database stays in `%LOCALAPPDATA%\WinWatch` until you delete it.
+
+**Updates (from v0.1.1):** when WinWatch opens, it checks GitHub for a newer release. If there is one, an **Install update** button appears at the bottom of the side bar. It downloads the signed installer, closes WinWatch, updates it (one UAC prompt, because WinWatch is installed for all users) and starts it again. v0.1.0 has no updater: install v0.1.1 by hand once.
 
 ## Build and run
 
@@ -240,11 +242,15 @@ cd ui
 npm install
 npm run tauri dev
 
-# Build the installer (release collector + UI)
+# Build the signed installer (release collector + UI) and latest.json
 cd ui
+$env:TAURI_SIGNING_PRIVATE_KEY = Get-Content -Raw "$HOME\.tauri\winwatch-updater.key"
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ""
 npm run release
-# Output: target\release\bundle\nsis\WinWatch_0.1.0_x64-setup.exe
+# Output in target\release\bundle\nsis\: WinWatch_<version>_x64-setup.exe, .exe.sig, latest.json
 ```
+
+**Making a release:** bump `version` in `ui/src-tauri/tauri.conf.json` (and the Cargo.toml / package.json files), run the build above, then create a GitHub release tagged `v<version>` with the installer and `latest.json` attached. The app finds updates through `releases/latest/download/latest.json`, so the newest release must be marked *Latest*. The private signing key stays outside the repo (`~\.tauri\winwatch-updater.key`): keep a backup, because without it no installed copy can be updated again.
 
 Run from an **elevated** terminal to see Chrome/Edge (SYSTEM) BITS jobs, per-process network and file changes, and to use the admin actions.
 
@@ -312,3 +318,7 @@ Rust · [`windows`](https://crates.io/crates/windows) 0.62 (COM/Win32) · [`wmi`
 - [PLAN.md](PLAN.md): phase plan, scope decisions, verification checklists
 - [SPIKE_RESULTS.md](SPIKE_RESULTS.md): which Windows APIs work, with and without admin, plus measured costs
 - [MEMORY.md](MEMORY.md): running log of facts and decisions
+
+## License
+
+Licensed under either the [MIT License](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option.

@@ -1,10 +1,16 @@
 [package]
 name = "winwatch-collector"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
+description = "Windows download detection and disk timeline collector for WinWatch"
+license = "MIT OR Apache-2.0"
+readme = "../README.md"
+repository = "https://github.com/hzaid01/Disk-Monitor"
+keywords = ["windows", "disk", "download", "monitor"]
+categories = ["os", "development-tools::debugging"]
 
 [dependencies]
-winwatch-core = { path = "../core" }
+winwatch-core = { version = "0.1.1", path = "../core" }
 wmi = "0.18"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
