@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WinWatch: see what Windows is downloading and where your disk space went</title>
+  <meta name="description" content="Free, open-source Windows 10/11 app. Names every background download (Windows Update, Office, Edge, Chrome) and shows which files filled your C: drive.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/figtree-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28">WinWatch</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#film">Film</a></li>
+          <li><a href="#screens">What you see</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#faq">Questions</a></li>
+          <li><a href="https://github.com/hzaid01/Disk-Monitor">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>See what Windows is downloading, and where your disk space went.</h1>
+          <p class="lede">Windows downloads gigabytes on its own and shows you only a process name. WinWatch tells you what each download is, and which files filled your C: drive.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/hzaid01/Disk-Monitor/releases/latest/download/WinWatch_0.1.1_x64-setup.exe">Download for Windows <small>3.8 MB</small></a>
+            <a href="https://github.com/hzaid01/Disk-Monitor">View the source code</a>
+          </div>
+          <p class="fineprint">Version 0.1.1 for Windows 10 and 11 (64-bit). Free and open source under MIT or Apache 2.0.</p>
+        </div>
+
+        <figure class="exhibit">
+          <div class="exhibit-row windows-row">
+            <span class="says">Task Manager says</span>
+            <div class="proc"><span>Service Host: Network Service</span><span>4.1 Mbps</span></div>
+            <div class="proc"><span>Service Host: Background Intelligent Transfer Service</span><span>0.9 Mbps</span></div>
+          </div>
+          <div class="exhibit-row winwatch-row">
+            <span class="says">WinWatch says</span>
+            <div class="name">Windows Update</div>
+            <div class="detail">4.9 GB in total, 3% done, started by Windows itself</div>
+            <div class="meter" role="img" aria-label="3 percent downloaded"><span></span></div>
+          </div>
+          <figcaption>The same download, before and after WinWatch names it.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="proof" aria-label="WinWatch in numbers">
+      <div class="wrap">
+        <dl class="proof-list">
+          <div><dt>3.8 MB</dt><dd>installer</dd></div>
+          <div><dt>5 to 17 MB</dt><dd>of memory while it watches in the background</dd></div>
+          <div><dt>0 bytes</dt><dd>of your data sent anywhere</dd></div>
+          <div><dt>Free</dt><dd>and open source, no account, no ads</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="film" class="film">
+      <div class="wrap">
+        <h2>Watch it in 48 seconds</h2>
+        <p>The film uses the real app with made-up downloads and files.</p>
+        <div class="film-frame">
+          <video id="film-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="assets/film-poster.jpg">
+            <source src="assets/winwatch-film.mp4" type="video/mp4">
+            <a href="assets/winwatch-film.mp4">Download the WinWatch film (MP4, 7.3 MB)</a>
+          </video>
+          <button type="button" class="sound" id="film-sound" hidden>Turn sound on</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screens">
+      <div class="wrap">
+        <article class="screen">
+          <div>
+            <h2>Now</h2>
+            <p>Every download running in the background, by name, with its size, progress and speed.</p>
+            <ul>
+              <li>Windows Update, Office, Microsoft Store, Edge and Chrome updates, read straight from Windows.</li>
+              <li>Pending updates listed with their real titles.</li>
+              <li>Stop a download or set a speed limit, after you confirm.</li>
+            </ul>
+          </div>
+          <img src="assets/screen-now.webp" alt="WinWatch Now screen listing active background downloads, a background speed limit and pending Windows updates" width="1920" height="1080" loading="lazy">
+        </article>
+
+        <article class="screen">
+          <div>
+            <h2>Timeline</h2>
+            <p>Seven days of free space on C:. When it drops by half a gigabyte or more in an hour, WinWatch shows the files that grew in that hour and the downloads that were running.</p>
+            <ul>
+              <li>A daily folder scan shows which folders grew since yesterday.</li>
+              <li>Clear the Delivery Optimization cache, the old update files Windows keeps.</li>
+            </ul>
+          </div>
+          <img src="assets/screen-timeline-hover.webp" alt="WinWatch Timeline screen: a 6.4 GB drop in C: free space on Tuesday, with the four files that grew in that hour" width="1920" height="1080" loading="lazy">
+        </article>
+
+        <article class="screen">
+          <div>
+            <h2>Big files</h2>
+            <p>Every file of 100 MB or more on C:, with how its size changed over the last week.</p>
+            <ul>
+              <li>Delete one after you confirm. Deletes are permanent; they skip the Recycle Bin.</li>
+              <li>Windows system files are marked Protected and can't be deleted.</li>
+            </ul>
+          </div>
+          <img src="assets/screen-big.webp" alt="WinWatch Big files screen listing the largest files on C: with their size history; system files are marked Protected" width="1920" height="1080" loading="lazy">
+        </article>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>The tools you have show half the answer</h2>
+        <p class="quiet">WinWatch puts the two halves together: what was downloading, and what it left on your disk.</p>
+        <div class="table-scroll">
+          <table class="compare">
+            <thead>
+              <tr><th scope="col">Tool</th><th scope="col">What it shows</th><th scope="col">What it leaves out</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Task Manager, Resource Monitor</th><td>Network traffic per process</td><td>That "Service Host" traffic is Windows Update, and how big it is</td></tr>
+              <tr><th scope="row">WizTree, TreeSize</th><td>Folder sizes right now</td><td>How sizes changed, and which download caused it</td></tr>
+              <tr><th scope="row">Windows Settings</th><td>Some Windows Update progress</td><td>Office, Edge, Chrome and Store downloads, and the update cache</td></tr>
+              <tr class="ours"><th scope="row">WinWatch</th><td>Every background download by name, and a 7-day history of your C: drive</td><td>Nothing it can read from Windows</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>What WinWatch never does</h2>
+        <p class="quiet">It watches. It only changes something when you click a button and confirm.</p>
+        <ul class="never">
+          <li>Sends your data anywhere. The only network request is the update check to GitHub.</li>
+          <li>Deletes or stops anything on its own, or on a schedule.</li>
+          <li>Deletes Windows system files, Program Files or a whole user profile. Those are blocked even if you ask.</li>
+          <li>Stops Windows services or closes your programs.</li>
+          <li>Shows ads or asks for an account.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="install" class="band">
+      <div class="wrap">
+        <h2>Install</h2>
+        <ol class="steps">
+          <li><a href="https://github.com/hzaid01/Disk-Monitor/releases/latest/download/WinWatch_0.1.1_x64-setup.exe">Download the installer</a> and open it.</li>
+          <li>The installer isn't code-signed yet, so Windows may show "Windows protected your PC". Select <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+          <li>Allow the administrator prompt. It's the only one WinWatch asks for, because reading other users' downloads and file changes needs admin rights.</li>
+          <li>WinWatch starts in the system tray. Select its icon to open the app.</li>
+        </ol>
+
+        <h3 style="margin-top: 2.5rem">What the installer changes on your PC</h3>
+        <table class="facts">
+          <tbody>
+            <tr><th scope="row">Program files</th><td>C:\Program Files\WinWatch</td></tr>
+            <tr><th scope="row">Sign-in task</th><td>A Task Scheduler task, "WinWatch Collector", starts the background part when you sign in, with administrator rights.</td></tr>
+            <tr><th scope="row">History</th><td>%LOCALAPPDATA%\WinWatch\winwatch.db, kept for 90 days.</td></tr>
+            <tr><th scope="row">Log</th><td>%ProgramData%\WinWatch\collector.log, at most about 2 MB.</td></tr>
+            <tr><th scope="row">Memory</th><td>5 to 17 MB for the background part; about 110 MB while the window is open.</td></tr>
+          </tbody>
+        </table>
+        <p class="fineprint">Uninstalling from Windows Settings removes the program and the sign-in task. Your history file stays until you delete it.</p>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>Questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Will it slow down my PC?</summary>
+            <p>No. The background part uses 5 to 17 MB of memory and checks every 10 minutes, or every 10 seconds while something is downloading. The daily folder scan runs at low priority.</p>
+          </details>
+          <details>
+            <summary>Why does it need administrator rights?</summary>
+            <p>Windows only lets an administrator see downloads that run as the system (Chrome and Edge updates), network use per program, and which files changed. You approve it once, when you install.</p>
+          </details>
+          <details>
+            <summary>Can it delete something important by mistake?</summary>
+            <p>It never deletes anything on its own. Every delete needs your click and a confirmation, and Windows, Program Files and system files are blocked even if you ask.</p>
+          </details>
+          <details>
+            <summary>Why does Windows warn me when I install it?</summary>
+            <p>The installer isn't code-signed yet, so Windows doesn't know the publisher. Select More info, then Run anyway. The full source code is on GitHub if you'd like to check it first.</p>
+          </details>
+          <details>
+            <summary>How do I get new versions?</summary>
+            <p>When a new version is out, an Install update button appears at the bottom of the WinWatch side bar.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="wrap">
+        <h2>Find out where your space went</h2>
+        <p>Install it once. The next time your C: drive shrinks, you'll know why.</p>
+        <a class="button" href="https://github.com/hzaid01/Disk-Monitor/releases/latest/download/WinWatch_0.1.1_x64-setup.exe">Download for Windows <small>3.8 MB</small></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <ul>
+        <li><a href="https://github.com/hzaid01/Disk-Monitor/releases">Releases</a></li>
+        <li><a href="code-signing.html">Code signing policy</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="https://github.com/hzaid01/Disk-Monitor/issues">Report a problem</a></li>
+      </ul>
+      <p>WinWatch is made by hzaid01 and is free under the MIT or Apache 2.0 license.</p>
+    </div>
+  </footer>
+  <script src="assets/film.js" defer></script>
+</body>
+</html>

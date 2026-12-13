@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code signing policy: WinWatch</title>
+  <meta name="description" content="How WinWatch releases are built, approved and signed.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28">WinWatch</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="./">Home</a></li>
+          <li><a href="code-signing.html" aria-current="page">Code signing policy</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="doc">
+    <div class="wrap">
+      <h1>Code signing policy</h1>
+      <p class="lede">WinWatch releases are not code-signed yet. This page sets out the rules that signed releases will follow.</p>
+
+      <h2>What is signed</h2>
+      <p>Only files built from this project's public source code at <a href="https://github.com/hzaid01/Disk-Monitor">github.com/hzaid01/Disk-Monitor</a>: the installer (<code>WinWatch_&lt;version&gt;_x64-setup.exe</code>) and the programs inside it, <code>ui.exe</code> and <code>winwatch-collector.exe</code>. Third-party libraries are compiled into these programs from their published source; no separately signed third-party files are shipped.</p>
+
+      <h2>Team and roles</h2>
+      <ul>
+        <li><strong>Committers and reviewers:</strong> <a href="https://github.com/hzaid01">hzaid01</a></li>
+        <li><strong>Approvers:</strong> <a href="https://github.com/hzaid01">hzaid01</a> (repository owner)</li>
+      </ul>
+      <p>Changes from anyone outside this list are reviewed by a committer before they are merged. Every account in the list must use multi-factor authentication.</p>
+
+      <h2>How a release is made</h2>
+      <ol>
+        <li>The version number is raised in the source code and the change is committed to the public repository.</li>
+        <li>The installer is built from that commit.</li>
+        <li>An approver checks the build and approves each release by hand before it is signed and published.</li>
+        <li>The installer is published on the <a href="https://github.com/hzaid01/Disk-Monitor/releases">GitHub releases page</a>, together with an update signature used by WinWatch's built-in updater.</li>
+      </ol>
+
+      <h2>Privacy</h2>
+      <p>WinWatch sends no data about you or your PC to anyone. Its only network request is the check for a newer version on GitHub, described in the <a href="privacy.html">privacy policy</a>.</p>
+
+      <h2>Changes to your system</h2>
+      <p>The installer asks for administrator rights once and adds a Task Scheduler task that starts WinWatch's background part when you sign in. It is listed on the <a href="./#install">install section</a>, and uninstalling WinWatch removes it.</p>
+
+      <h2>Reporting a problem</h2>
+      <p>If you think a WinWatch file was signed that shouldn't have been, or a release behaves in a way this page doesn't describe, open an issue on <a href="https://github.com/hzaid01/Disk-Monitor/issues">GitHub</a>.</p>
+      <p class="fineprint">Last updated 13 December 2026.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WinWatch is made by hzaid01 and is free under the MIT or Apache 2.0 license.</p>
+    </div>
+  </footer>
+</body>
+</html>

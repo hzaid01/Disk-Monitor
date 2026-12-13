@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy: WinWatch</title>
+  <meta name="description" content="What WinWatch stores on your PC and the one network request it makes.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="28" height="28">WinWatch</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="./">Home</a></li>
+          <li><a href="code-signing.html">Code signing policy</a></li>
+          <li><a href="privacy.html" aria-current="page">Privacy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="doc">
+    <div class="wrap">
+      <h1>Privacy</h1>
+      <p class="lede">WinWatch keeps everything it records on your PC. It has no account, no analytics and no ads.</p>
+
+      <h2>What WinWatch records</h2>
+      <p>To show what Windows downloads and where disk space went, WinWatch reads information from Windows and saves it in a database on your PC:</p>
+      <ul>
+        <li>Background downloads: their names, sizes, progress, which program started them and the server's host name.</li>
+        <li>Free space on C:, about every 10 minutes.</li>
+        <li>Names and sizes of files of 1 MB or more that changed, and of folders of 10 MB or more from a daily scan.</li>
+        <li>How much network traffic each program used.</li>
+      </ul>
+      <p>The database is at <code>%LOCALAPPDATA%\WinWatch\winwatch.db</code>. Records older than 90 days are deleted automatically. A log of errors is at <code>%ProgramData%\WinWatch\collector.log</code>. Neither file leaves your PC.</p>
+
+      <h2>The one network request</h2>
+      <p>Each time you open the WinWatch window, it asks GitHub whether a newer version exists, by downloading <code>latest.json</code> from the project's GitHub releases. Like any web request, this tells GitHub your IP address. WinWatch sends nothing else with it: no ID, no usage data, nothing it recorded. If a new version exists, it is downloaded only when you select <strong>Install update</strong>. GitHub's own handling of requests is covered by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
+
+      <h2>Removing your data</h2>
+      <p>Uninstall WinWatch from Windows Settings, then delete the <code>%LOCALAPPDATA%\WinWatch</code> and <code>%ProgramData%\WinWatch</code> folders.</p>
+
+      <h2>Questions</h2>
+      <p>Open an issue on <a href="https://github.com/hzaid01/Disk-Monitor/issues">GitHub</a>.</p>
+      <p class="fineprint">Last updated 13 December 2026.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>WinWatch is made by hzaid01 and is free under the MIT or Apache 2.0 license.</p>
+    </div>
+  </footer>
+</body>
+</html>

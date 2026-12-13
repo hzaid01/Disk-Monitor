@@ -14,8 +14,10 @@
 
 ![Status](https://img.shields.io/badge/Status-Complete%20%26%20tested-brightgreen)
 ![RAM](https://img.shields.io/badge/RAM-~20%20MB-brightgreen)
-![Installer](https://img.shields.io/badge/Installer-3.5%20MB-blue)
+![Installer](https://img.shields.io/badge/Installer-3.8%20MB-blue)
 ![Privacy](https://img.shields.io/badge/Data-100%25%20local-informational)
+
+**[Website](https://hzaid01.github.io/Disk-Monitor/)** · **[Download for Windows](https://github.com/hzaid01/Disk-Monitor/releases/latest)** · **[Watch the 48-second film](https://hzaid01.github.io/Disk-Monitor/#film)**
 
 </div>
 
